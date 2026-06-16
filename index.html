@@ -6,13 +6,13 @@
 <title>生成式 AI 是什麼？｜第一堂</title>
 <style>
   :root{
-    --bg0:#070a1c; --bg1:#1a1145; --bg2:#2d1b69;
-    --ink:#f4f7ff; --muted:#b6c0e0; --faint:#8a93b8;
+    --bg0:#0a1a33; --bg1:#0a1a33; --bg2:#0a1a33;
+    --ink:#f6f9ff; --muted:#d8e0f2; --faint:#c2cce6;
     --glass:rgba(255,255,255,.07);
     --glass-strong:rgba(255,255,255,.12);
-    --stroke:rgba(255,255,255,.16);
-    --stroke-bright:rgba(255,255,255,.30);
-    --ai:#9fb0cf; --robot:#fb923c; --gen:#c084fc; --llm:#5fa8fb; --agent:#4ade80; --agi:#fbbf24;
+    --stroke:rgba(255,255,255,.18);
+    --stroke-bright:rgba(255,255,255,.34);
+    --ai:#9fb0cf; --robot:#fb923c; --gen:#2dd4bf; --llm:#5fa8fb; --agent:#4ade80; --agi:#fbbf24;
     --radius:22px;
     --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;
     --mono:"SFMono-Regular","Consolas","Roboto Mono",monospace;
@@ -25,15 +25,8 @@
     -webkit-font-smoothing:antialiased;
   }
   /* aurora backdrop for the glass to refract */
-  .bg{position:fixed; inset:0; z-index:-2; background:
-    radial-gradient(1200px 800px at 12% -10%, #3b1f8a 0%, transparent 55%),
-    radial-gradient(1000px 700px at 95% 5%, #0e5a6e 0%, transparent 50%),
-    radial-gradient(1100px 900px at 50% 110%, #5a1f6e 0%, transparent 55%),
-    linear-gradient(160deg, var(--bg0), var(--bg1) 60%, var(--bg0));}
-  .blob{position:fixed; z-index:-1; border-radius:50%; filter:blur(80px); opacity:.55; pointer-events:none}
-  .b1{width:46vw;height:46vw;left:-8vw;top:2vh;background:#7c3aed; animation:float1 22s ease-in-out infinite}
-  .b2{width:40vw;height:40vw;right:-6vw;top:30vh;background:#0891b2; animation:float2 26s ease-in-out infinite}
-  .b3{width:38vw;height:38vw;left:25vw;bottom:-10vh;background:#db2777; opacity:.4; animation:float1 30s ease-in-out infinite reverse}
+  .bg{position:fixed; inset:0; z-index:-2; background:#0a1a33}
+  .blob{display:none}
   @keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(4vw,5vh)}}
   @keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-5vw,4vh)}}
 
@@ -42,17 +35,23 @@
 
   /* glass panel */
   .glass{
-    background:var(--glass); backdrop-filter:blur(22px) saturate(150%);
-    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    background:rgba(17,30,58,.85);
     border:1px solid var(--stroke); border-radius:var(--radius);
-    box-shadow:0 18px 50px rgba(3,6,20,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    box-shadow:0 18px 50px rgba(3,6,20,.45), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  @supports ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+    .glass{
+      background:rgba(22,37,68,.55);
+      -webkit-backdrop-filter:blur(20px) saturate(140%);
+      backdrop-filter:blur(20px) saturate(140%);
+    }
   }
 
   .eyebrow{font-family:var(--mono); letter-spacing:.18em; text-transform:uppercase;
     font-size:.72rem; color:var(--gen); margin-bottom:14px; display:inline-block;
-    padding:6px 14px; border:1px solid var(--stroke); border-radius:999px; background:rgba(192,132,252,.08)}
-  h1{font-size:clamp(2rem,6vw,3.3rem); line-height:1.18; font-weight:800; letter-spacing:-.01em}
-  h2{font-size:clamp(1.5rem,4.4vw,2.2rem); font-weight:800; letter-spacing:-.01em; margin-bottom:6px}
+    padding:6px 14px; border:1px solid var(--stroke); border-radius:999px; background:rgba(45,212,191,.12)}
+  h1{font-size:2.6rem; font-size:clamp(2rem,6vw,3.3rem); line-height:1.18; font-weight:800; letter-spacing:-.01em}
+  h2{font-size:1.85rem; font-size:clamp(1.5rem,4.4vw,2.2rem); font-weight:800; letter-spacing:-.01em; margin-bottom:6px}
   .lead{color:var(--muted); font-size:1.05rem; margin-top:14px}
   .ksub{color:var(--faint); font-size:.92rem; margin-top:6px}
   .sec-label{font-family:var(--mono); font-size:.74rem; letter-spacing:.16em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
@@ -72,12 +71,12 @@
     background:rgba(255,255,255,.05); border:1px solid var(--stroke); border-left:3px solid var(--robot)}
   .story h3{font-size:1.05rem; margin-bottom:8px; color:var(--robot)}
   .story p{color:var(--muted)}
-  .qbig{margin-top:24px; font-size:clamp(1.15rem,3.4vw,1.55rem); font-weight:800; line-height:1.45}
+  .qbig{margin-top:24px; font-size:1.35rem; font-size:clamp(1.15rem,3.4vw,1.55rem); font-weight:800; line-height:1.45}
   .qbig em{font-style:normal; color:var(--llm)}
-  .btn{font-family:var(--sans); font-size:1rem; font-weight:700; color:#0a0e22; cursor:pointer;
-    background:linear-gradient(135deg,#e9d5ff,#c084fc); border:none; border-radius:14px;
-    padding:13px 24px; margin-top:20px; transition:.18s; box-shadow:0 10px 26px rgba(192,132,252,.3)}
-  .btn:hover{transform:translateY(-2px); box-shadow:0 14px 32px rgba(192,132,252,.42)}
+  .btn{font-family:var(--sans); font-size:1rem; font-weight:700; color:#06231f; cursor:pointer;
+    background:#2dd4bf; border:none; border-radius:14px;
+    padding:13px 24px; margin-top:20px; transition:.18s; box-shadow:0 10px 26px rgba(45,212,191,.3)}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 14px 32px rgba(45,212,191,.42)}
   .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--stroke-bright); box-shadow:none}
   .reveal-hint{margin-top:16px; color:var(--agi); font-size:.96rem; display:none}
   .reveal-hint.show{display:block; animation:fade .5s ease}
@@ -94,7 +93,7 @@
   .hat:hover{transform:translateY(-1px); border-color:var(--stroke-bright)}
   .hat[data-k="robot"].on{background:rgba(251,146,60,.18);border-color:var(--robot);box-shadow:0 0 16px rgba(251,146,60,.3)}
   .hat[data-k="llm"].on{background:rgba(95,168,251,.18);border-color:var(--llm);box-shadow:0 0 16px rgba(95,168,251,.3)}
-  .hat[data-k="gen"].on{background:rgba(192,132,252,.18);border-color:var(--gen);box-shadow:0 0 16px rgba(192,132,252,.3)}
+  .hat[data-k="gen"].on{background:rgba(45,212,191,.18);border-color:var(--gen);box-shadow:0 0 16px rgba(45,212,191,.3)}
   .hat[data-k="agent"].on{background:rgba(74,222,128,.18);border-color:var(--agent);box-shadow:0 0 16px rgba(74,222,128,.3)}
   .hat[data-k="agi"].on{background:rgba(251,191,36,.16);border-color:var(--agi);box-shadow:0 0 16px rgba(251,191,36,.3)}
   .expl{padding:20px; border-radius:16px; background:rgba(255,255,255,.05); border:1px solid var(--stroke); min-height:150px}
@@ -104,40 +103,12 @@
   .mini .row{display:flex; gap:8px; align-items:center; color:var(--ink)}
   .mini .check{color:var(--agent); font-weight:800}
   .allhats{margin-top:8px}
-  .resolve{margin-top:24px; padding:22px; border-radius:16px; background:linear-gradient(135deg,rgba(95,168,251,.10),rgba(192,132,252,.10)); border:1px solid var(--stroke); display:none}
+  .resolve{margin-top:24px; padding:22px; border-radius:16px; background:rgba(95,168,251,.12); border:1px solid var(--stroke); display:none}
   .resolve.show{display:block; animation:fade .5s ease}
   .resolve h3{color:var(--llm); margin-bottom:10px}
   .resolve ol{margin:10px 0 10px 20px; color:var(--muted)}
   .resolve ol li{margin-bottom:8px}
   .resolve .punch{margin-top:8px; font-weight:800; color:var(--ink)}
-
-  /* MAP section: three rulers */
-  .rulers{display:grid; grid-template-columns:1fr; gap:18px; margin-top:22px}
-  .ruler{padding:22px}
-  .ruler h3{font-size:1.05rem; margin-bottom:4px}
-  .ruler .q{color:var(--faint); font-size:.9rem; margin-bottom:16px}
-  /* nested rings */
-  .rings{display:flex; flex-direction:column; gap:10px; align-items:stretch}
-  .ring{padding:12px 16px; border-radius:14px; cursor:pointer; transition:.18s; border:1px solid var(--stroke); position:relative}
-  .ring:hover{transform:translateX(3px)}
-  .ring.ai{background:rgba(159,176,207,.10); border-color:rgba(159,176,207,.4)}
-  .ring.gen{background:rgba(192,132,252,.10); border-color:rgba(192,132,252,.4); margin-left:22px}
-  .ring.llm{background:rgba(95,168,251,.12); border-color:rgba(95,168,251,.45); margin-left:44px}
-  .ring b{font-size:1rem}
-  .ring small{display:block; color:var(--muted); font-size:.86rem; margin-top:3px}
-  /* body axis */
-  .axis{display:flex; align-items:center; gap:12px; margin-top:6px; flex-wrap:wrap}
-  .axend{flex:1; min-width:160px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid var(--stroke); text-align:center}
-  .axend b{display:block; margin-bottom:4px}
-  .axend small{color:var(--faint)}
-  .axarrow{color:var(--faint); font-weight:800}
-  /* capability meter */
-  .meter{margin-top:8px}
-  .track{height:14px; border-radius:999px; background:linear-gradient(90deg,rgba(74,222,128,.5),rgba(251,191,36,.5)); position:relative; border:1px solid var(--stroke)}
-  .pointer{position:absolute; top:-9px; left:14%; transform:translateX(-50%); text-align:center}
-  .pointer .dot{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff,0 0 0 3px rgba(95,168,251,.6); margin:0 auto}
-  .pointer .lbl{font-size:.78rem; color:var(--ink); margin-top:6px; white-space:nowrap; font-weight:700}
-  .meter .ends{display:flex; justify-content:space-between; margin-top:30px; font-size:.86rem; color:var(--muted)}
 
   /* CARDS */
   .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px}
@@ -172,7 +143,7 @@
   .cand:hover{border-color:var(--llm); transform:translateX(3px); background:rgba(95,168,251,.10)}
   .cand .w{font-weight:800; font-size:1.05rem; min-width:54px}
   .cand .bar{flex:1; height:12px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden}
-  .cand .fill{height:100%; border-radius:999px; background:linear-gradient(90deg,#5fa8fb,#c084fc)}
+  .cand .fill{height:100%; border-radius:999px; background:#5fa8fb}
   .cand .pct{font-family:var(--mono); font-size:.85rem; color:var(--muted); min-width:42px; text-align:right}
   .demo-ctrl{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
   .demo-ctrl .btn{margin-top:0; padding:10px 18px; font-size:.92rem}
@@ -189,13 +160,12 @@
   .qitem:first-of-type{border-top:none}
   .qnum{font-family:var(--mono); color:var(--faint); font-size:.82rem}
   .qtext{font-weight:700; font-size:1.05rem; margin:4px 0 12px}
-  .qtags{display:flex; flex-wrap:wrap; gap:8px}
-  .qtag{font-size:.9rem; cursor:pointer; padding:7px 13px; border-radius:999px; border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--ink); transition:.15s; user-select:none}
-  .qtag:hover{border-color:var(--stroke-bright)}
-  .qtag.sel{background:rgba(95,168,251,.18); border-color:var(--llm)}
-  .qtag.correct{background:rgba(74,222,128,.2); border-color:var(--agent)}
-  .qtag.miss{background:rgba(248,113,113,.18); border-color:#f87171; text-decoration:line-through}
-  .qtag.shouldve{outline:2px dashed var(--agent); outline-offset:2px}
+  .qopts{display:flex; flex-direction:column; gap:8px}
+  .qopt{font-size:.98rem; cursor:pointer; padding:10px 14px; border-radius:12px; border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--ink); transition:.15s; user-select:none; text-align:left; line-height:1.5}
+  .qopt:hover{border-color:var(--stroke-bright)}
+  .qopt.sel{background:rgba(95,168,251,.18); border-color:var(--llm)}
+  .qopt.correct{background:rgba(74,222,128,.22); border-color:var(--agent)}
+  .qopt.wrong{background:rgba(248,113,113,.18); border-color:#f87171}
   .qcheck{margin-top:12px; font-size:.9rem; cursor:pointer; color:var(--llm); background:none; border:1px solid var(--stroke); padding:7px 16px; border-radius:10px; font-family:var(--sans)}
   .qfb{margin-top:12px; padding:12px 14px; border-radius:12px; font-size:.92rem; display:none}
   .qfb.show{display:block; animation:fade .35s}
@@ -203,16 +173,64 @@
   .qfb.no{background:rgba(251,191,36,.10); border:1px solid rgba(251,191,36,.35)}
   .qfb .res{font-weight:800; margin-bottom:4px}
 
+  /* TOOLS / SAFETY */
+  .toolrow{padding:11px 0; border-top:1px solid var(--stroke); color:var(--muted)}
+  .toolrow:first-of-type{border-top:none}
+  .toolname{font-weight:800; color:var(--llm)}
+  .cond{margin-top:18px; padding:15px 17px; border-radius:14px; background:rgba(95,168,251,.10); border:1px solid var(--stroke); border-left:3px solid var(--llm)}
+  .cond b{color:var(--ink)}
+  .cond ul{margin:8px 0 0 18px} .cond li{margin:6px 0; color:var(--muted)}
+  .big-rule{margin-top:16px; font-weight:800; color:var(--agi); font-size:1.04rem}
+  .warn{margin-top:16px; padding:15px 17px; border-radius:14px; background:rgba(251,146,60,.10); border:1px solid var(--stroke); border-left:3px solid var(--robot)}
+  .warn b{color:var(--ink)}
+  .warn ol{margin:8px 0 0 18px} .warn li{margin:7px 0; color:var(--muted)}
+
+  /* CIRCLE MAP */
+  .cmap{margin-top:14px; display:flex; justify-content:center}
+  .cmap-svg{width:100%; max-width:440px; height:auto}
+  .cir{stroke-width:2; cursor:pointer; transition:stroke-width .15s}
+  .cir[data-k="ai"]{fill:rgba(159,176,207,.12); stroke:var(--ai)}
+  .cir[data-k="gen"]{fill:rgba(45,212,191,.18); stroke:var(--gen)}
+  .cir[data-k="llm"]{fill:rgba(95,168,251,.24); stroke:var(--llm)}
+  .cir[data-k="agent"]{fill:rgba(74,222,128,.18); stroke:var(--agent)}
+  .cir[data-k="robot"]{fill:rgba(251,146,60,.16); stroke:var(--robot)}
+  .cir[data-k="think"]{fill:rgba(95,168,251,.16); stroke:var(--llm)}
+  .cir.lens{fill:transparent; stroke:transparent}
+  .cir:hover{stroke-width:3.5}
+  .cir.on{stroke-width:4.5}
+  .clab{fill:var(--ink); font-family:var(--sans); font-size:15px; font-weight:800; text-anchor:middle; pointer-events:none}
+  .clab.small{fill:var(--muted); font-size:12px; font-weight:600}
+  .ccap{margin-top:14px; padding:13px 16px; border-radius:12px; background:rgba(95,168,251,.12); border:1px solid var(--stroke); color:var(--ink); font-size:.98rem; line-height:1.6; min-height:1.4em}
+  .cnote{margin-top:14px; padding:13px 16px; border-radius:12px; border:1px dashed var(--agi); color:var(--muted); font-size:.92rem}
+
+  /* PROMPT DEMO */
+  .pcard{margin-top:16px; padding:20px; border-radius:16px; border:1px solid var(--stroke); background:rgba(255,255,255,.04)}
+  .ptopic{font-weight:800; font-size:1.08rem; margin-bottom:10px}
+  .pq{padding:11px 14px; border-radius:12px; border:1px solid var(--stroke); margin:8px 0; background:rgba(10,18,38,.55)}
+  .pq .tag{display:inline-block; font-family:var(--mono); font-size:.72rem; letter-spacing:.05em; padding:3px 9px; border-radius:999px; margin-bottom:7px}
+  .pq.a .tag{background:rgba(251,146,60,.18); color:var(--robot); border:1px solid rgba(251,146,60,.45)}
+  .pq.b .tag{background:rgba(74,222,128,.16); color:var(--agent); border:1px solid rgba(74,222,128,.45)}
+  .pq .txt{color:var(--ink); font-size:.98rem; line-height:1.6}
+  .pbtn{margin-top:12px; font-size:.92rem; cursor:pointer; color:var(--llm); background:none; border:1px solid var(--stroke); padding:8px 16px; border-radius:10px; font-family:var(--sans)}
+  .pans{display:none; margin-top:10px}
+  .pans.show{display:block; animation:fade .35s}
+  .pres{padding:12px 14px; border-radius:12px; margin:8px 0; font-size:.94rem; line-height:1.65; color:var(--muted)}
+  .pres.a{background:rgba(251,146,60,.10); border:1px solid rgba(251,146,60,.32)}
+  .pres.b{background:rgba(74,222,128,.10); border:1px solid rgba(74,222,128,.32)}
+  .pres .who{font-weight:800; display:block; margin-bottom:4px; color:var(--ink)}
+  .ptake{margin-top:16px; padding:14px 16px; border-radius:12px; background:rgba(95,168,251,.12); border:1px solid var(--stroke); color:var(--ink); font-size:.96rem; line-height:1.6}
+
   /* ENDING */
   .end{text-align:center; padding:40px 28px}
-  .memory{font-size:clamp(1.1rem,3.2vw,1.5rem); font-weight:800; line-height:1.6; margin-top:10px}
+  .memory{font-size:1.3rem; font-size:clamp(1.1rem,3.2vw,1.5rem); font-weight:800; line-height:1.6; margin-top:10px}
   .memory .ai{color:var(--ai)} .memory .robot{color:var(--robot)} .memory .gen{color:var(--gen)}
   .memory .llm{color:var(--llm)} .memory .agent{color:var(--agent)} .memory .agi{color:var(--agi)}
   footer{text-align:center; color:var(--faint); font-size:.8rem; padding:30px 0 50px; font-family:var(--mono)}
 
-  /* reveal on scroll */
-  .rise{opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease}
-  .rise.in{opacity:1; transform:none}
+  /* reveal on scroll (content stays visible if browser lacks IntersectionObserver) */
+  .rise{opacity:1; transform:none}
+  html.io-ok .rise{opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease}
+  html.io-ok .rise.in{opacity:1; transform:none}
 
   @media (max-width:640px){
     .robot-grid{grid-template-columns:1fr}
@@ -226,6 +244,7 @@
     .cursor{animation:none}
   }
 </style>
+<script>if('IntersectionObserver' in window){document.documentElement.className+=' io-ok';}</script>
 </head>
 <body>
 <div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -325,47 +344,50 @@
   </div>
 </section>
 
-<!-- ===== MAP: three rulers ===== -->
+<!-- ===== MAP: circles ===== -->
 <section>
   <div class="wrap">
     <div class="rise">
       <div class="sec-label" style="padding-left:2px">02 · 為什麼會搞混？</div>
-      <h2 style="padding-left:2px">三把不同的尺</h2>
-      <p class="ksub" style="padding-left:2px; margin-bottom:4px">這些名詞會混淆，是因為它們根本在「量不同的東西」。</p>
+      <h2 style="padding-left:2px">畫成圈圈，一看就懂</h2>
+      <p class="ksub" style="padding-left:2px; margin-bottom:4px">這些名詞會混淆，是因為它們其實是「一個圈套一個圈」。點圈圈看說明。</p>
     </div>
 
-    <div class="rulers">
-      <div class="glass ruler rise">
-        <h3>① 一個套一個</h3>
-        <p class="q">大類裡面包著小類，像大盒子裝小盒子。點一下看說明</p>
-        <div class="rings" id="ringBox">
-          <div class="ring ai"><b>AI 人工智慧</b><small>最大的傘：所有「會思考」的機器</small></div>
-          <div class="ring gen"><b>生成式 AI</b><small>AI 的一種：會「創造」內容</small></div>
-          <div class="ring llm"><b>LLM 大型語言模型</b><small>生成式 AI 的一種：專門處理語言</small></div>
-        </div>
-      </div>
-
-      <div class="glass ruler rise">
-        <h3>② 有沒有身體？</h3>
-        <p class="q">注意：有身體 ≠ 聰明（跟聰不聰明沒關係）</p>
-        <div class="axis">
-          <div class="axend"><b>工廠機械手臂</b><small>有身體，幾乎沒腦</small></div>
-          <div class="axarrow">⟷</div>
-          <div class="axend"><b>ChatGPT</b><small>有腦，沒有身體</small></div>
-        </div>
-      </div>
-
-      <div class="glass ruler rise">
-        <h3>③ 有多全能？</h3>
-        <p class="q">從「只會一種」到「什麼都會」</p>
-        <div class="meter">
-          <div class="track">
-            <div class="pointer"><div class="dot"></div><div class="lbl">我們在這裡</div></div>
-          </div>
-          <div class="ends"><span>專才（現在的 AI）</span><span>全才（AGI）</span></div>
-        </div>
+    <div class="glass rise" style="padding:26px; margin-top:18px">
+      <h3 style="margin-bottom:2px">① 一個圈套一個圈（越裡面，範圍越小、越專門）</h3>
+      <div class="cmap">
+        <svg viewBox="0 0 460 320" class="cmap-svg" role="img" aria-label="AI 圈裡有生成式 AI，生成式 AI 圈裡有 LLM，代理 AI 也在 AI 圈裡">
+          <circle class="cir" data-k="ai" cx="195" cy="172" r="135"/>
+          <circle class="cir" data-k="gen" cx="165" cy="198" r="90"/>
+          <circle class="cir" data-k="llm" cx="145" cy="218" r="48"/>
+          <circle class="cir" data-k="agent" cx="280" cy="132" r="40"/>
+          <text class="clab" x="195" y="60">AI 人工智慧</text>
+          <text class="clab" x="168" y="138">生成式 AI</text>
+          <text class="clab" x="145" y="223">LLM</text>
+          <text class="clab" x="280" y="136">代理 AI</text>
+        </svg>
       </div>
     </div>
+
+    <div class="glass rise" style="padding:26px; margin-top:16px">
+      <h3 style="margin-bottom:2px">② 機器人是「另一個圈」（講的是有沒有身體）</h3>
+      <div class="cmap">
+        <svg viewBox="0 0 460 290" class="cmap-svg" role="img" aria-label="機器人圈和會思考圈，重疊處是又有身體又聰明">
+          <circle class="cir" data-k="robot" cx="180" cy="150" r="108"/>
+          <circle class="cir" data-k="think" cx="300" cy="150" r="108"/>
+          <ellipse class="cir lens" data-k="overlap" cx="240" cy="150" rx="40" ry="74"/>
+          <text class="clab" x="112" y="146">機器人</text>
+          <text class="clab small" x="112" y="167">有身體</text>
+          <text class="clab" x="368" y="146">會思考</text>
+          <text class="clab small" x="368" y="167">用到 AI</text>
+          <text class="clab small" x="240" y="143">又有身體</text>
+          <text class="clab small" x="240" y="162">又聰明</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="ccap" id="cmapCap">👆 點上面任何一個圈圈，看看它是什麼。</div>
+    <div class="cnote rise">AGI ＝ 未來「什麼都會、像人一樣」的 AI。現在還不存在，所以只能用虛線想像。</div>
   </div>
 </section>
 
@@ -410,18 +432,93 @@
   </div>
 </section>
 
+<!-- ===== TOOLS & SAFETY ===== -->
+<section>
+  <div class="wrap">
+    <div class="glass rise" style="padding:30px">
+      <div class="sec-label">05 · 現在能用哪些？</div>
+      <h2>有哪些生成式 AI？用之前要先知道的事</h2>
+      <p class="ksub">下面是常見、現在就能用到的生成式 AI，以及使用前一定要先知道的規定。</p>
+
+      <div style="margin-top:18px">
+        <div class="toolrow"><span class="toolname">ChatGPT</span>（OpenAI）：跟你對話、寫文章、回答問題、想點子。</div>
+        <div class="toolrow"><span class="toolname">Gemini</span>（Google）：對話、查資料、寫作，也能生成圖片和影片。</div>
+        <div class="toolrow"><span class="toolname">Claude</span>（Anthropic）：擅長對話、寫作，以及整理長篇文章。</div>
+        <div class="toolrow"><span class="toolname">Copilot</span>（微軟）：對話加畫圖，和 Windows、Office 整合。</div>
+        <div class="toolrow"><span class="toolname">Canva</span>（含 Magic Media）：做簡報、海報，並能用文字生成圖片。</div>
+        <div class="toolrow"><span class="toolname">畫圖／影片工具</span>：如 Midjourney 等畫圖工具，以及把文字變成影片的工具。</div>
+      </div>
+
+      <div class="cond">
+        <b>使用條件（年齡）</b>
+        <ul>
+          <li>多數工具要<b>滿 13 歲</b>才能自己註冊，未滿 13 歲不開放。</li>
+          <li>未滿 18 歲，通常要<b>爸媽或監護人同意</b>。</li>
+          <li>有些要<b>滿 18 歲</b>（例如 Claude；在歐洲等地用 Gemini 付費方案也要 18 歲），Midjourney 一般建議 16 歲以上。</li>
+          <li>你們大多還沒滿 13 歲——要用，原則上得由大人開通、陪同（像 Gemini 用家長連結、Canva 用老師帶的教育版）。</li>
+        </ul>
+      </div>
+      <div class="big-rule">👉 一句話：先問爸媽或老師，由大人陪你一起用。</div>
+
+      <div class="warn">
+        <b>用的時候，三個提醒</b>
+        <ol>
+          <li><b>不要輸入隱私資料</b>：真實全名、學校、住家地址、電話、帳號密碼，都不要打進去。</li>
+          <li><b>不要上傳別人的照片</b>：沒得到對方同意，不要把同學、家人的照片丟給 AI。</li>
+          <li><b>尊重別人的作品</b>：別人的圖、文章、音樂不能隨便拿去當自己的，或叫 AI 照抄、改作後說是原創。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROMPT DEMO ===== -->
+<section>
+  <div class="wrap">
+    <div class="glass rise" style="padding:30px">
+      <div class="sec-label">06 · 怎麼問才會問得好</div>
+      <h2>同一個主題，問法不一樣，答案差很多</h2>
+      <p class="ksub">先看兩種問法，猜猜看哪一種比較好用，再點開看 AI 的回答。</p>
+
+      <div class="pcard">
+        <div class="ptopic">主題一：颱風</div>
+        <div class="pq a"><span class="tag">問法 A · 太籠統</span><div class="txt">「颱風」</div></div>
+        <div class="pq b"><span class="tag">問法 B · 清楚具體</span><div class="txt">「我是小學六年級學生。請用簡單的話解釋『颱風是怎麼形成的』，分成 3 個步驟，每步一句話。」</div></div>
+        <button class="pbtn" data-t="1">看 AI 的兩種回答 ▾</button>
+        <div class="pans" id="pa1">
+          <div class="pres a"><span class="who">A 的回答（範圍太大）</span>「颱風是發生在熱帶海洋上的強烈風暴，常帶來強風豪雨……」接著把定義、分級、災害、防颱方法全講一遍——又長又雜，不一定是你想要的重點。</div>
+          <div class="pres b"><span class="who">B 的回答（聚焦又好懂）</span>1. 海水被太陽曬得很溫暖，海面大量水氣蒸發、變成濕熱空氣往上升。<br>2. 空氣上升後海面氣壓變低，周圍空氣補進來；因為地球在自轉，風會轉彎、開始旋轉。<br>3. 高空水氣變成雲、放出熱量讓它越來越強，最後形成中間有「颱風眼」的大漩渦——颱風。</div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="ptopic">主題二：熱空氣為什麼上升</div>
+        <div class="pq a"><span class="tag">問法 A · 沒設定</span><div class="txt">「熱空氣為什麼上升？」</div></div>
+        <div class="pq b"><span class="tag">問法 B · 指定對象＋要例子＋限長度</span><div class="txt">「請用小學生聽得懂的話，舉一個生活中的例子，解釋為什麼熱空氣會上升，3 句話以內。」</div></div>
+        <button class="pbtn" data-t="2">看 AI 的兩種回答 ▾</button>
+        <div class="pans" id="pa2">
+          <div class="pres a"><span class="who">A 的回答（正確但偏難）</span>「因為氣體受熱後分子運動加劇、體積膨脹、密度下降，在浮力作用下相對於周圍冷空氣上升……」——說得對，但名詞多、又長，小學生不好懂。</div>
+          <div class="pres b"><span class="who">B 的回答（簡短又好懂）</span>空氣變熱以後會「變鬆、變輕」（同樣大小裡面的空氣變少），所以會被周圍比較重的冷空氣推上去。就像放天燈：火把把裡面的空氣烤熱、變輕，天燈就升上天空。</div>
+        </div>
+      </div>
+
+      <div class="ptake">📌 把「你是誰、想知道什麼、要多長、要不要舉例」講清楚，AI 才會給你真正好用的答案。</div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== QUIZ ===== -->
 <section>
   <div class="wrap">
     <div class="glass quiz rise">
       <div class="qhead">
         <div>
-          <div class="sec-label">05 · 小測驗</div>
-          <h2>這是哪一種？</h2>
+          <div class="sec-label">07 · 小測驗</div>
+          <h2>小測驗：你學會了嗎？</h2>
         </div>
         <div class="score" id="score">答對 0 / 10</div>
       </div>
-      <p class="ksub">每題可以複選。選好後按「對答案」。</p>
+      <p class="ksub">每題先選一個答案，再按「對答案」。</p>
       <div id="quizBox"></div>
     </div>
   </div>
@@ -524,21 +621,35 @@ document.getElementById('resolveBtn').addEventListener('click',function(){
   this.style.display='none';
 });
 
-/* ---------- MAP rings ---------- */
-const ringInfo={
-  ai:'AI 是最大的傘。只要是讓機器模擬人類智能（學習、判斷）的，都算 AI。',
-  gen:'生成式 AI 是 AI 的「一種」——特色是會「創造」新內容（文字、圖、音樂）。',
-  llm:'LLM 又是生成式 AI 的「一種」——專門處理語言。ChatGPT 的核心就是 LLM。'
+/* ---------- CIRCLE MAP ---------- */
+const capInfo={
+  ai:'AI 是最大的圈：只要會學習、判斷的機器都算。',
+  gen:'生成式 AI 在 AI 圈裡面，特色是會「創造」新東西（字、圖、音樂）。',
+  llm:'LLM 又在生成式 AI 圈裡面，專門處理「語言」，ChatGPT 的核心就是它。',
+  agent:'代理 AI 也住在 AI 圈裡，特色是「自己一步步把任務做完」。',
+  robot:'機器人講的是「有沒有身體」，跟聰不聰明是兩回事。',
+  think:'「會思考」＝有用到 AI。有些機器人有、有些沒有。',
+  overlap:'兩個圈重疊的地方＝又有身體、又用到 AI，例如自駕車、送餐機器人。'
 };
-document.querySelectorAll('#ringBox .ring').forEach(r=>{
-  const key=r.classList.contains('ai')?'ai':r.classList.contains('gen')?'gen':'llm';
-  r.addEventListener('click',()=>{
-    document.querySelectorAll('#ringBox .ring small').forEach(s=>{});
-    const small=r.querySelector('small');
-    small.textContent = small.dataset.alt? small.dataset.orig : ringInfo[key];
-    if(!small.dataset.alt){ small.dataset.alt='1'; small.dataset.orig=small.textContent;}
+var capEl=document.getElementById('cmapCap');
+var cirs=document.querySelectorAll('.cir');
+for(var ci=0;ci<cirs.length;ci++){
+  cirs[ci].addEventListener('click',function(){
+    for(var j=0;j<cirs.length;j++){cirs[j].classList.remove('on');}
+    this.classList.add('on');
+    capEl.textContent=capInfo[this.getAttribute('data-k')]||'';
   });
-});
+}
+
+/* ---------- PROMPT DEMO ---------- */
+var pbtns=document.querySelectorAll('.pbtn');
+for(var pbi=0;pbi<pbtns.length;pbi++){
+  pbtns[pbi].addEventListener('click',function(){
+    var box=document.getElementById('pa'+this.getAttribute('data-t'));
+    var open=box.classList.toggle('show');
+    this.textContent= open ? '收起回答 ▴' : '看 AI 的兩種回答 ▾';
+  });
+}
 
 /* ---------- CARDS ---------- */
 const cards=[
@@ -659,63 +770,57 @@ document.getElementById('resetDemo').addEventListener('click',resetDemo);
 resetDemo();
 
 /* ---------- QUIZ ---------- */
-const TAGS=['AI','機器人','生成式AI','LLM','代理AI','AGI'];
 const quiz=[
-  {q:'掃地機器人',a:['機器人'],fb:'它有身體、會在地上跑，所以是「機器人」。它內建一點點 AI 幫忙避障，但重點還是「有身體」。'},
-  {q:'ChatGPT 跟你聊天',a:['生成式AI','LLM'],fb:'它會「創造」文字＝生成式 AI；它的大腦是 LLM。它沒有身體，所以不是機器人。'},
-  {q:'工廠裡照固定程式動的機械手臂',a:['機器人'],fb:'有身體＝機器人。但它只照固定程式動，幾乎沒有 AI、不會自己判斷。'},
-  {q:'會自己上網比價、訂好機票的助理',a:['代理AI'],fb:'它會「自己一步步把任務完成」＝代理 AI。（它的大腦通常是 LLM。）'},
-  {q:'用 Midjourney 畫一張圖',a:['生成式AI'],fb:'它會「創造」新圖＝生成式 AI。但它不是 LLM——LLM 是處理「語言」的那一種。'},
-  {q:'科幻電影裡「什麼都會」的人形機器人',a:['機器人','AGI'],fb:'它有身體（機器人）＋什麼都會（接近 AGI）。提醒：AGI 目前還是科幻喔！'},
-  {q:'手機的人臉解鎖',a:['AI'],fb:'這是「辨識型」AI——它只負責「認出」你，不會「創造」新東西，所以不是生成式 AI。'},
-  {q:'自動駕駛汽車',a:['機器人','AI'],fb:'它有身體會跑（廣義的機器人）＋用到大量 AI 來判斷路況。'},
-  {q:'請 AI 幫你寫一首生日詩',a:['生成式AI','LLM'],fb:'寫出新的詩＝生成式 AI；負責文字的大腦是 LLM。'},
-  {q:'一台「什麼工作都能勝任」的電腦腦袋',a:['AGI'],fb:'什麼都會、像人一樣全能＝AGI。它還不存在，是未來的目標。'}
+  {q:'只要是機器人，就一定很聰明、什麼都會。', opts:['對','錯'], ans:1, fb:'有身體、會動，不代表聰明。很多機器人只會照固定的動作做事。'},
+  {q:'送餐機器人能準時送到正確的桌子，主要靠事先記好的地圖和路線。', opts:['對','錯'], ans:0, fb:'環境固定、路線背好，所以很可靠——它其實不需要真的「看懂」四周。'},
+  {q:'手機「人臉解鎖」的工作，是創作一張全新的臉。', opts:['對','錯'], ans:1, fb:'它是「認出」這張臉是不是你本人，不是創造新東西。'},
+  {q:'給 AI 的指令講得越清楚、越具體，結果通常越符合你要的。', opts:['對','錯'], ans:0, fb:'把要什麼、給誰、什麼風格、多長講清楚，AI 比較不會猜錯。'},
+  {q:'跟 AI 聊天時，把自己的真實全名、學校、住址打進去也沒關係。', opts:['對','錯'], ans:1, fb:'這些是隱私，不要輸入。真實姓名、學校、住址、電話、帳號密碼都不要打進去。'},
+  {q:'大部分生成式 AI 工具，規定要滿 13 歲才能自己註冊。', opts:['對','錯'], ans:0, fb:'沒錯。未滿 13 歲通常不開放自己註冊；未滿 18 歲多半還要爸媽同意。'},
+  {q:'下面哪一個，是 AI 在「自己創造出全新的東西」？', opts:['幫你畫一張全新的圖','認出照片裡是不是你','把垃圾信分到垃圾桶'], ans:0, fb:'畫新圖＝創造（生成式 AI）；另外兩個只是「認出／分類」已經存在的東西。'},
+  {q:'你想請 AI「畫一張圖」，應該用哪一種工具？', opts:['會畫圖（生成圖片）的 AI','只會把語音轉成文字的 AI','幫你算數學的 AI'], ans:0, fb:'不同工具做不同的事——要畫圖，就要用會生成圖片的那一種。'},
+  {q:'你才 11、12 歲，想用 ChatGPT，最該先做什麼？', opts:['先問爸媽或老師，由大人陪同','偷偷把年齡填成 18 歲','不用管，直接用'], ans:0, fb:'未滿 13 歲原則上不能自己用；先問大人、由大人陪同，才安全又合規定。'},
+  {q:'你想用 AI「改作」一張在網路上找到、別人畫的圖，最該注意什麼？', opts:['那是別人的作品，要尊重版權，不能隨便拿來用或當成自己的','反正網路上的都能隨便用','只要改一點點，就完全算我的'], ans:0, fb:'別人的圖、文章、音樂都有版權；要用得留意來源和授權，不能宣稱是自己原創。'}
 ];
 const quizBox=document.getElementById('quizBox'), scoreEl=document.getElementById('score');
-const answered={};
-const quizSel={};
-quiz.forEach((item,i)=>{
-  const sel=new Set();
+const answered={}, picked={};
+quiz.forEach(function(item,i){
   const wrap=document.createElement('div'); wrap.className='qitem';
-  const tagsHtml=TAGS.map(t=>'<span class="qtag" data-t="'+t+'">'+t+'</span>').join('');
-  wrap.innerHTML='<div class="qnum">第 '+(i+1)+' 題</div><div class="qtext">'+item.q+'</div>'
-    +'<div class="qtags">'+tagsHtml+'</div>'
+  const kind=item.opts.length===2?'是非題':'選擇題';
+  var optsHtml='';
+  for(var k=0;k<item.opts.length;k++){ optsHtml+='<div class="qopt" data-k="'+k+'">'+item.opts[k]+'</div>'; }
+  wrap.innerHTML='<div class="qnum">第 '+(i+1)+' 題 · '+kind+'</div><div class="qtext">'+item.q+'</div>'
+    +'<div class="qopts">'+optsHtml+'</div>'
     +'<button class="qcheck">對答案</button><div class="qfb"></div>';
-  const tagEls=wrap.querySelectorAll('.qtag');
-  tagEls.forEach(te=>te.addEventListener('click',()=>{
+  const optEls=wrap.querySelectorAll('.qopt');
+  optEls.forEach(function(oe){ oe.addEventListener('click',function(){
     if(answered[i])return;
-    const t=te.dataset.t;
-    if(sel.has(t)){sel.delete(t);te.classList.remove('sel');}else{sel.add(t);te.classList.add('sel');}
-  }));
+    picked[i]=parseInt(oe.dataset.k,10);
+    optEls.forEach(function(x){x.classList.remove('sel');});
+    oe.classList.add('sel');
+  });});
   const fb=wrap.querySelector('.qfb');
-  wrap.querySelector('.qcheck').addEventListener('click',()=>{
+  wrap.querySelector('.qcheck').addEventListener('click',function(){
     if(answered[i])return;
+    if(picked[i]===undefined){ fb.className='qfb show no'; fb.innerHTML='<div class="res">先選一個答案喔！</div>'; return; }
     answered[i]=true;
-    const correct=new Set(item.a);
-    let perfect = sel.size===correct.size && [...sel].every(t=>correct.has(t));
-    tagEls.forEach(te=>{
-      const t=te.dataset.t;
-      if(correct.has(t)&&sel.has(t)) te.classList.add('correct');
-      else if(!correct.has(t)&&sel.has(t)) te.classList.add('miss');
-      else if(correct.has(t)&&!sel.has(t)) te.classList.add('shouldve');
+    var correct=item.ans, sel=picked[i];
+    optEls.forEach(function(x){
+      var kk=parseInt(x.dataset.k,10);
+      if(kk===correct) x.classList.add('correct');
+      else if(kk===sel) x.classList.add('wrong');
     });
-    fb.className='qfb show '+(perfect?'ok':'no');
-    fb.innerHTML='<div class="res">'+(perfect?'✅ 完全正確！':'💡 正確答案：'+item.a.join('、'))+'</div>'+item.fb;
+    var ok=sel===correct;
+    fb.className='qfb show '+(ok?'ok':'no');
+    fb.innerHTML='<div class="res">'+(ok?'✅ 答對了！':'💡 正確答案：'+item.opts[correct])+'</div>'+item.fb;
     recount();
   });
-  quizSel[i]=sel;
   quizBox.appendChild(wrap);
 });
-var quizScoreCorrect=0;
 function recount(){
-  let c=0;
-  quiz.forEach((item,i)=>{
-    if(!answered[i])return;
-    const correct=new Set(item.a); const sel=quizSel[i];
-    if(sel.size===correct.size && [...sel].every(t=>correct.has(t))) c++;
-  });
-  scoreEl.textContent='答對 '+c+' / 10';
+  var c=0;
+  for(var i=0;i<quiz.length;i++){ if(answered[i] && picked[i]===quiz[i].ans) c++; }
+  scoreEl.textContent='答對 '+c+' / '+quiz.length;
 }
 </script>
 <script>
@@ -724,8 +829,11 @@ function recount(){
 
 <script>
 /* ---------- scroll reveal ---------- */
-const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
-document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+if(document.documentElement.className.indexOf('io-ok')>-1){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  var riseEls=document.querySelectorAll('.rise');
+  for(var ri=0;ri<riseEls.length;ri++){io.observe(riseEls[ri]);}
+}
 </script>
 </body>
 </html>
