@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成式 AI 是什麼？｜第一堂</title>
+<style>
+  :root{
+    --bg0:#070a1c; --bg1:#1a1145; --bg2:#2d1b69;
+    --ink:#f4f7ff; --muted:#b6c0e0; --faint:#8a93b8;
+    --glass:rgba(255,255,255,.07);
+    --glass-strong:rgba(255,255,255,.12);
+    --stroke:rgba(255,255,255,.16);
+    --stroke-bright:rgba(255,255,255,.30);
+    --ai:#9fb0cf; --robot:#fb923c; --gen:#c084fc; --llm:#5fa8fb; --agent:#4ade80; --agi:#fbbf24;
+    --radius:22px;
+    --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;
+    --mono:"SFMono-Regular","Consolas","Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans); color:var(--ink); line-height:1.7;
+    background:var(--bg0); overflow-x:hidden; position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* aurora backdrop for the glass to refract */
+  .bg{position:fixed; inset:0; z-index:-2; background:
+    radial-gradient(1200px 800px at 12% -10%, #3b1f8a 0%, transparent 55%),
+    radial-gradient(1000px 700px at 95% 5%, #0e5a6e 0%, transparent 50%),
+    radial-gradient(1100px 900px at 50% 110%, #5a1f6e 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg0), var(--bg1) 60%, var(--bg0));}
+  .blob{position:fixed; z-index:-1; border-radius:50%; filter:blur(80px); opacity:.55; pointer-events:none}
+  .b1{width:46vw;height:46vw;left:-8vw;top:2vh;background:#7c3aed; animation:float1 22s ease-in-out infinite}
+  .b2{width:40vw;height:40vw;right:-6vw;top:30vh;background:#0891b2; animation:float2 26s ease-in-out infinite}
+  .b3{width:38vw;height:38vw;left:25vw;bottom:-10vh;background:#db2777; opacity:.4; animation:float1 30s ease-in-out infinite reverse}
+  @keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(4vw,5vh)}}
+  @keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-5vw,4vh)}}
+
+  .wrap{max-width:920px; margin:0 auto; padding:0 20px}
+  section{padding:46px 0}
+
+  /* glass panel */
+  .glass{
+    background:var(--glass); backdrop-filter:blur(22px) saturate(150%);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    border:1px solid var(--stroke); border-radius:var(--radius);
+    box-shadow:0 18px 50px rgba(3,6,20,.45), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+
+  .eyebrow{font-family:var(--mono); letter-spacing:.18em; text-transform:uppercase;
+    font-size:.72rem; color:var(--gen); margin-bottom:14px; display:inline-block;
+    padding:6px 14px; border:1px solid var(--stroke); border-radius:999px; background:rgba(192,132,252,.08)}
+  h1{font-size:clamp(2rem,6vw,3.3rem); line-height:1.18; font-weight:800; letter-spacing:-.01em}
+  h2{font-size:clamp(1.5rem,4.4vw,2.2rem); font-weight:800; letter-spacing:-.01em; margin-bottom:6px}
+  .lead{color:var(--muted); font-size:1.05rem; margin-top:14px}
+  .ksub{color:var(--faint); font-size:.92rem; margin-top:6px}
+  .sec-label{font-family:var(--mono); font-size:.74rem; letter-spacing:.16em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
+
+  /* HERO */
+  .hero{padding-top:64px}
+  .hero-card{padding:38px 30px 34px}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 6px}
+  .chip{font-family:var(--sans); font-size:.95rem; color:var(--ink); cursor:pointer;
+    padding:9px 16px; border-radius:999px; border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05); transition:.18s; user-select:none}
+  .chip:hover{border-color:var(--stroke-bright); transform:translateY(-1px)}
+  .chip.on{background:rgba(251,146,60,.18); border-color:var(--robot); box-shadow:0 0 0 1px rgba(251,146,60,.4),0 8px 22px rgba(251,146,60,.18)}
+  .chip-note{font-size:.88rem; color:var(--faint); margin-top:12px; min-height:1.2em}
+
+  .story{margin-top:26px; padding:22px 22px; border-radius:18px;
+    background:rgba(255,255,255,.05); border:1px solid var(--stroke); border-left:3px solid var(--robot)}
+  .story h3{font-size:1.05rem; margin-bottom:8px; color:var(--robot)}
+  .story p{color:var(--muted)}
+  .qbig{margin-top:24px; font-size:clamp(1.15rem,3.4vw,1.55rem); font-weight:800; line-height:1.45}
+  .qbig em{font-style:normal; color:var(--llm)}
+  .btn{font-family:var(--sans); font-size:1rem; font-weight:700; color:#0a0e22; cursor:pointer;
+    background:linear-gradient(135deg,#e9d5ff,#c084fc); border:none; border-radius:14px;
+    padding:13px 24px; margin-top:20px; transition:.18s; box-shadow:0 10px 26px rgba(192,132,252,.3)}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 14px 32px rgba(192,132,252,.42)}
+  .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--stroke-bright); box-shadow:none}
+  .reveal-hint{margin-top:16px; color:var(--agi); font-size:.96rem; display:none}
+  .reveal-hint.show{display:block; animation:fade .5s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .scrolldown{display:block; text-align:center; margin-top:18px; color:var(--faint); font-size:.85rem}
+
+  /* ROBOT section */
+  .robot-grid{display:grid; grid-template-columns:230px 1fr; gap:26px; align-items:center; margin-top:24px}
+  .robot-stage{display:flex; justify-content:center}
+  svg .part{transition:.25s}
+  .hat-btns{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px}
+  .hat{font-size:.95rem; font-weight:700; cursor:pointer; padding:9px 15px; border-radius:12px;
+    background:rgba(255,255,255,.05); border:1px solid var(--stroke); color:var(--ink); transition:.18s}
+  .hat:hover{transform:translateY(-1px); border-color:var(--stroke-bright)}
+  .hat[data-k="robot"].on{background:rgba(251,146,60,.18);border-color:var(--robot);box-shadow:0 0 16px rgba(251,146,60,.3)}
+  .hat[data-k="llm"].on{background:rgba(95,168,251,.18);border-color:var(--llm);box-shadow:0 0 16px rgba(95,168,251,.3)}
+  .hat[data-k="gen"].on{background:rgba(192,132,252,.18);border-color:var(--gen);box-shadow:0 0 16px rgba(192,132,252,.3)}
+  .hat[data-k="agent"].on{background:rgba(74,222,128,.18);border-color:var(--agent);box-shadow:0 0 16px rgba(74,222,128,.3)}
+  .hat[data-k="agi"].on{background:rgba(251,191,36,.16);border-color:var(--agi);box-shadow:0 0 16px rgba(251,191,36,.3)}
+  .expl{padding:20px; border-radius:16px; background:rgba(255,255,255,.05); border:1px solid var(--stroke); min-height:150px}
+  .expl .tag{display:inline-block; font-weight:800; font-size:.85rem; padding:4px 12px; border-radius:999px; margin-bottom:10px}
+  .expl p{color:var(--muted)}
+  .mini{margin-top:14px; padding:12px 14px; border-radius:12px; font-size:.9rem; background:rgba(0,0,0,.25); border:1px dashed var(--stroke)}
+  .mini .row{display:flex; gap:8px; align-items:center; color:var(--ink)}
+  .mini .check{color:var(--agent); font-weight:800}
+  .allhats{margin-top:8px}
+  .resolve{margin-top:24px; padding:22px; border-radius:16px; background:linear-gradient(135deg,rgba(95,168,251,.10),rgba(192,132,252,.10)); border:1px solid var(--stroke); display:none}
+  .resolve.show{display:block; animation:fade .5s ease}
+  .resolve h3{color:var(--llm); margin-bottom:10px}
+  .resolve ol{margin:10px 0 10px 20px; color:var(--muted)}
+  .resolve ol li{margin-bottom:8px}
+  .resolve .punch{margin-top:8px; font-weight:800; color:var(--ink)}
+
+  /* MAP section: three rulers */
+  .rulers{display:grid; grid-template-columns:1fr; gap:18px; margin-top:22px}
+  .ruler{padding:22px}
+  .ruler h3{font-size:1.05rem; margin-bottom:4px}
+  .ruler .q{color:var(--faint); font-size:.9rem; margin-bottom:16px}
+  /* nested rings */
+  .rings{display:flex; flex-direction:column; gap:10px; align-items:stretch}
+  .ring{padding:12px 16px; border-radius:14px; cursor:pointer; transition:.18s; border:1px solid var(--stroke); position:relative}
+  .ring:hover{transform:translateX(3px)}
+  .ring.ai{background:rgba(159,176,207,.10); border-color:rgba(159,176,207,.4)}
+  .ring.gen{background:rgba(192,132,252,.10); border-color:rgba(192,132,252,.4); margin-left:22px}
+  .ring.llm{background:rgba(95,168,251,.12); border-color:rgba(95,168,251,.45); margin-left:44px}
+  .ring b{font-size:1rem}
+  .ring small{display:block; color:var(--muted); font-size:.86rem; margin-top:3px}
+  /* body axis */
+  .axis{display:flex; align-items:center; gap:12px; margin-top:6px; flex-wrap:wrap}
+  .axend{flex:1; min-width:160px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid var(--stroke); text-align:center}
+  .axend b{display:block; margin-bottom:4px}
+  .axend small{color:var(--faint)}
+  .axarrow{color:var(--faint); font-weight:800}
+  /* capability meter */
+  .meter{margin-top:8px}
+  .track{height:14px; border-radius:999px; background:linear-gradient(90deg,rgba(74,222,128,.5),rgba(251,191,36,.5)); position:relative; border:1px solid var(--stroke)}
+  .pointer{position:absolute; top:-9px; left:14%; transform:translateX(-50%); text-align:center}
+  .pointer .dot{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff,0 0 0 3px rgba(95,168,251,.6); margin:0 auto}
+  .pointer .lbl{font-size:.78rem; color:var(--ink); margin-top:6px; white-space:nowrap; font-weight:700}
+  .meter .ends{display:flex; justify-content:space-between; margin-top:30px; font-size:.86rem; color:var(--muted)}
+
+  /* CARDS */
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px}
+  .card{perspective:1200px; height:200px; cursor:pointer}
+  .card-in{position:relative; width:100%; height:100%; transition:transform .55s; transform-style:preserve-3d}
+  .card.flip .card-in{transform:rotateY(180deg)}
+  .face{position:absolute; inset:0; backface-visibility:hidden; border-radius:18px; padding:18px 18px;
+    background:var(--glass); border:1px solid var(--stroke); display:flex; flex-direction:column;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+  .face.back{transform:rotateY(180deg); background:rgba(10,14,34,.5)}
+  .card .name{font-weight:800; font-size:1.12rem; display:flex; align-items:center; gap:8px}
+  .swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .card .one{margin-top:8px; color:var(--ink); font-size:.96rem}
+  .card .ask{margin-top:auto; color:var(--faint); font-size:.84rem; font-family:var(--mono)}
+  .face.back .lbl{font-family:var(--mono); font-size:.72rem; color:var(--faint); letter-spacing:.1em}
+  .face.back .v{font-size:.9rem; color:var(--muted); margin:2px 0 9px}
+  .tapcue{position:absolute; top:14px; right:16px; font-size:.72rem; color:var(--faint)}
+
+  /* DEMO */
+  .demo{padding:26px}
+  .tabs{display:flex; gap:8px; margin-top:8px; margin-bottom:18px; flex-wrap:wrap}
+  .tab{font-size:.92rem; cursor:pointer; padding:8px 14px; border-radius:10px; border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--muted)}
+  .tab.on{color:var(--ink); border-color:var(--llm); background:rgba(95,168,251,.14)}
+  .typeline{font-size:1.5rem; font-weight:700; min-height:2.2em; padding:14px 16px; border-radius:12px;
+    background:rgba(0,0,0,.3); border:1px solid var(--stroke); letter-spacing:.04em; line-height:1.5}
+  .cursor{display:inline-block; width:3px; height:1.2em; background:var(--llm); margin-left:2px; vertical-align:-2px; animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .picktitle{font-size:.9rem; color:var(--faint); margin:18px 0 10px; font-family:var(--mono)}
+  .cands{display:flex; flex-direction:column; gap:8px}
+  .cand{display:flex; align-items:center; gap:12px; cursor:pointer; padding:9px 12px; border-radius:12px;
+    background:rgba(255,255,255,.04); border:1px solid var(--stroke); transition:.16s}
+  .cand:hover{border-color:var(--llm); transform:translateX(3px); background:rgba(95,168,251,.10)}
+  .cand .w{font-weight:800; font-size:1.05rem; min-width:54px}
+  .cand .bar{flex:1; height:12px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden}
+  .cand .fill{height:100%; border-radius:999px; background:linear-gradient(90deg,#5fa8fb,#c084fc)}
+  .cand .pct{font-family:var(--mono); font-size:.85rem; color:var(--muted); min-width:42px; text-align:right}
+  .demo-ctrl{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
+  .demo-ctrl .btn{margin-top:0; padding:10px 18px; font-size:.92rem}
+  .done-msg{margin-top:16px; padding:14px 16px; border-radius:12px; background:rgba(74,222,128,.12); border:1px solid rgba(74,222,128,.4); color:var(--ink); display:none}
+  .done-msg.show{display:block; animation:fade .4s}
+  .note{margin-top:20px; padding:16px 18px; border-radius:14px; background:rgba(0,0,0,.25); border:1px dashed var(--stroke); color:var(--muted); font-size:.92rem}
+  .note b{color:var(--ink)}
+
+  /* QUIZ */
+  .quiz{padding:26px}
+  .qhead{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px}
+  .score{font-family:var(--mono); color:var(--gen); font-weight:700}
+  .qitem{padding:18px 0; border-top:1px solid var(--stroke)}
+  .qitem:first-of-type{border-top:none}
+  .qnum{font-family:var(--mono); color:var(--faint); font-size:.82rem}
+  .qtext{font-weight:700; font-size:1.05rem; margin:4px 0 12px}
+  .qtags{display:flex; flex-wrap:wrap; gap:8px}
+  .qtag{font-size:.9rem; cursor:pointer; padding:7px 13px; border-radius:999px; border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--ink); transition:.15s; user-select:none}
+  .qtag:hover{border-color:var(--stroke-bright)}
+  .qtag.sel{background:rgba(95,168,251,.18); border-color:var(--llm)}
+  .qtag.correct{background:rgba(74,222,128,.2); border-color:var(--agent)}
+  .qtag.miss{background:rgba(248,113,113,.18); border-color:#f87171; text-decoration:line-through}
+  .qtag.shouldve{outline:2px dashed var(--agent); outline-offset:2px}
+  .qcheck{margin-top:12px; font-size:.9rem; cursor:pointer; color:var(--llm); background:none; border:1px solid var(--stroke); padding:7px 16px; border-radius:10px; font-family:var(--sans)}
+  .qfb{margin-top:12px; padding:12px 14px; border-radius:12px; font-size:.92rem; display:none}
+  .qfb.show{display:block; animation:fade .35s}
+  .qfb.ok{background:rgba(74,222,128,.12); border:1px solid rgba(74,222,128,.35)}
+  .qfb.no{background:rgba(251,191,36,.10); border:1px solid rgba(251,191,36,.35)}
+  .qfb .res{font-weight:800; margin-bottom:4px}
+
+  /* ENDING */
+  .end{text-align:center; padding:40px 28px}
+  .memory{font-size:clamp(1.1rem,3.2vw,1.5rem); font-weight:800; line-height:1.6; margin-top:10px}
+  .memory .ai{color:var(--ai)} .memory .robot{color:var(--robot)} .memory .gen{color:var(--gen)}
+  .memory .llm{color:var(--llm)} .memory .agent{color:var(--agent)} .memory .agi{color:var(--agi)}
+  footer{text-align:center; color:var(--faint); font-size:.8rem; padding:30px 0 50px; font-family:var(--mono)}
+
+  /* reveal on scroll */
+  .rise{opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease}
+  .rise.in{opacity:1; transform:none}
+
+  @media (max-width:640px){
+    .robot-grid{grid-template-columns:1fr}
+    .robot-stage{margin-bottom:6px}
+    .cards{grid-template-columns:1fr}
+    .card{height:auto; min-height:190px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .blob{animation:none} html{scroll-behavior:auto}
+    .rise{transition:none; opacity:1; transform:none}
+    .cursor{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="glass hero-card rise">
+      <span class="eyebrow">第一堂 · 生成式 AI</span>
+      <h1>AI、機器人、生成式 AI…<br>到底差在哪裡？</h1>
+      <p class="lead">在開始之前，先想一個問題 👇</p>
+
+      <div class="chips" id="robotChips">
+        <span class="chip" data-r="掃地機器人">掃地機器人</span>
+        <span class="chip" data-r="送餐機器人">送餐機器人</span>
+        <span class="chip" data-r="機械手臂">工廠機械手臂</span>
+        <span class="chip" data-r="人形機器人">人形機器人</span>
+        <span class="chip" data-r="無人機">無人機</span>
+        <span class="chip" data-r="掃地以外">其他你想到的…</span>
+      </div>
+      <div class="chip-note" id="chipNote">你知道哪些機器人？點點看你想得到的。</div>
+
+      <div class="story">
+        <h3>🍽️ 小明在餐廳遇到的小意外</h3>
+        <p>小明跟家人去餐廳吃飯，走到自助吧拿飲料時，一台「送餐機器人」迎面開過來——結果，小明的腳被它輕輕輾了一下！</p>
+      </div>
+
+      <p class="qbig">為什麼送餐機器人能<em>準確送餐到指定的桌子</em>，<br>卻沒有避開小明的腳？</p>
+
+      <button class="btn" id="guessBtn">我先想想看 🤔</button>
+      <div class="reveal-hint" id="guessHint">把你的猜測先記在心裡——往下看，答案就藏在「機器人」和「AI」的差別裡。</div>
+      <span class="scrolldown">▼ 往下捲動</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ROBOT: body vs brain ===== -->
+<section>
+  <div class="wrap">
+    <div class="glass rise" style="padding:30px">
+      <div class="sec-label">01 · 第一個發現</div>
+      <h2>有「身體」≠ 有「智能」</h2>
+      <p class="ksub">點點看下面的按鈕，你會發現：同一台機器人，可以同時是好幾種不同的東西——就像你同時是學生、是爸媽的小孩、也可能是球隊隊員。</p>
+
+      <div class="robot-grid">
+        <div class="robot-stage">
+          <svg width="200" height="240" viewBox="0 0 200 240" aria-label="一台機器人">
+            <!-- aura for AGI -->
+            <circle id="p-aura" class="part" cx="100" cy="120" r="105" fill="none" stroke="#fbbf24" stroke-width="0" opacity="0"/>
+            <!-- antenna -->
+            <line id="p-ant" class="part" x1="100" y1="40" x2="100" y2="22" stroke="#9fb0cf" stroke-width="4"/>
+            <circle id="p-antdot" class="part" cx="100" cy="18" r="6" fill="#9fb0cf"/>
+            <!-- head (brain/LLM) -->
+            <rect id="p-head" class="part" x="56" y="40" width="88" height="64" rx="16" fill="#1b2350" stroke="#5fa8fb" stroke-width="2"/>
+            <circle class="part" cx="82" cy="72" r="8" fill="#7fd0ff"/>
+            <circle class="part" cx="118" cy="72" r="8" fill="#7fd0ff"/>
+            <rect class="part" x="80" y="88" width="40" height="5" rx="2.5" fill="#5fa8fb"/>
+            <!-- body (chassis/robot) -->
+            <rect id="p-body" class="part" x="48" y="110" width="104" height="78" rx="18" fill="#171d42" stroke="#fb923c" stroke-width="2"/>
+            <rect class="part" x="70" y="126" width="60" height="34" rx="8" fill="#0c1130" stroke="#2a3370" stroke-width="1.5"/>
+            <circle class="part" cx="100" cy="174" r="6" fill="#fb923c"/>
+            <!-- arms -->
+            <rect id="p-arm1" class="part" x="30" y="118" width="14" height="48" rx="7" fill="#222a58"/>
+            <rect id="p-arm2" class="part" x="156" y="118" width="14" height="48" rx="7" fill="#222a58"/>
+            <!-- wheels -->
+            <rect id="p-wheel" class="part" x="58" y="190" width="84" height="22" rx="11" fill="#0c1130" stroke="#fb923c" stroke-width="2"/>
+            <circle class="part" cx="78" cy="201" r="5" fill="#4a557f"/>
+            <circle class="part" cx="122" cy="201" r="5" fill="#4a557f"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="hat-btns" id="hatBtns">
+            <button class="hat" data-k="robot">🤖 機器人</button>
+            <button class="hat" data-k="llm">🧠 LLM</button>
+            <button class="hat" data-k="gen">🎨 生成式AI</button>
+            <button class="hat" data-k="agent">🦾 代理AI</button>
+            <button class="hat" data-k="agi">🌟 AGI</button>
+          </div>
+          <div class="expl" id="hatExpl">
+            <p style="color:var(--faint)">👆 點上面的按鈕，看看這台機器人同時是哪些東西。</p>
+          </div>
+          <button class="btn ghost allhats" id="allHats">✨ 一次看全部</button>
+        </div>
+      </div>
+
+      <button class="btn" id="resolveBtn" style="margin-top:24px">🔍 回到小明的腳：為什麼？</button>
+      <div class="resolve" id="resolveBox">
+        <h3>解答：能送餐，為什麼避不開腳？</h3>
+        <ol>
+          <li><b>送到指定桌＝走「事先畫好的地圖＋路線」。</b>餐廳安裝時，先讓機器人把環境掃描成地圖；走幾號桌是照「背好的路線」前進。環境固定，所以很可靠——它其實不需要真的「看懂」周遭。</li>
+          <li><b>避開突然出現的腳＝要「即時看懂＋判斷」，難很多。</b>多數送餐機器人其實<u>有偵測</u>，看到人通常會停下來等。但腳又低又貼近地板，可能落在感測器的<b>盲區</b>；加上小明突然靠近，它<b>來不及反應</b>，就漏看了。</li>
+        </ol>
+        <p class="punch">👉 機器人「有身體、會照路線走」，不等於它「真的看懂世界、會判斷」。這，就是「機器人／自動化」和「AI 智能」的差別。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MAP: three rulers ===== -->
+<section>
+  <div class="wrap">
+    <div class="rise">
+      <div class="sec-label" style="padding-left:2px">02 · 為什麼會搞混？</div>
+      <h2 style="padding-left:2px">三把不同的尺</h2>
+      <p class="ksub" style="padding-left:2px; margin-bottom:4px">這些名詞會混淆，是因為它們根本在「量不同的東西」。</p>
+    </div>
+
+    <div class="rulers">
+      <div class="glass ruler rise">
+        <h3>① 一個套一個</h3>
+        <p class="q">大類裡面包著小類，像大盒子裝小盒子。點一下看說明</p>
+        <div class="rings" id="ringBox">
+          <div class="ring ai"><b>AI 人工智慧</b><small>最大的傘：所有「會思考」的機器</small></div>
+          <div class="ring gen"><b>生成式 AI</b><small>AI 的一種：會「創造」內容</small></div>
+          <div class="ring llm"><b>LLM 大型語言模型</b><small>生成式 AI 的一種：專門處理語言</small></div>
+        </div>
+      </div>
+
+      <div class="glass ruler rise">
+        <h3>② 有沒有身體？</h3>
+        <p class="q">注意：有身體 ≠ 聰明（跟聰不聰明沒關係）</p>
+        <div class="axis">
+          <div class="axend"><b>工廠機械手臂</b><small>有身體，幾乎沒腦</small></div>
+          <div class="axarrow">⟷</div>
+          <div class="axend"><b>ChatGPT</b><small>有腦，沒有身體</small></div>
+        </div>
+      </div>
+
+      <div class="glass ruler rise">
+        <h3>③ 有多全能？</h3>
+        <p class="q">從「只會一種」到「什麼都會」</p>
+        <div class="meter">
+          <div class="track">
+            <div class="pointer"><div class="dot"></div><div class="lbl">我們在這裡</div></div>
+          </div>
+          <div class="ends"><span>專才（現在的 AI）</span><span>全才（AGI）</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CARDS ===== -->
+<section>
+  <div class="wrap">
+    <div class="rise">
+      <div class="sec-label" style="padding-left:2px">03 · 名詞卡片</div>
+      <h2 style="padding-left:2px">六個名詞，一次收齊</h2>
+      <p class="ksub" style="padding-left:2px">每張卡點一下會翻面，看例子、常見誤會和它們的關係。</p>
+    </div>
+    <div class="cards" id="cardBox"></div>
+  </div>
+</section>
+
+<!-- ===== DEMO: predict next word ===== -->
+<section>
+  <div class="wrap">
+    <div class="glass demo rise">
+      <div class="sec-label">04 · 親手玩玩看</div>
+      <h2>生成式 AI 怎麼「會」寫字？</h2>
+      <p class="ksub">玩一場「AI 接龍」就懂了。AI 每寫一個字，都在算同一件事：<b style="color:var(--llm)">下一個字，最可能是什麼？</b></p>
+
+      <div class="tabs" id="demoTabs"></div>
+      <div class="typeline" id="typeLine"></div>
+
+      <div id="pickArea">
+        <p class="picktitle">AI 算出來的候選字（機率越高，長條越長）：</p>
+        <div class="cands" id="candBox"></div>
+      </div>
+
+      <div class="demo-ctrl">
+        <button class="btn" id="autoPick">⚡ 讓 AI 自己挑最高的</button>
+        <button class="btn ghost" id="resetDemo">↺ 重來 / 換句子</button>
+      </div>
+      <div class="done-msg" id="doneMsg"></div>
+
+      <div class="note">
+        <b>這是簡化示範。</b>真正的生成式 AI 會在<b>幾萬個字</b>裡挑，而且超快。它是在「猜最合理的字」，<b>不是真的「懂」或去「查資料」</b>——所以它有時會講得很有自信，卻是錯的（這叫「幻覺」，下一堂會玩到）。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section>
+  <div class="wrap">
+    <div class="glass quiz rise">
+      <div class="qhead">
+        <div>
+          <div class="sec-label">05 · 小測驗</div>
+          <h2>這是哪一種？</h2>
+        </div>
+        <div class="score" id="score">答對 0 / 10</div>
+      </div>
+      <p class="ksub">每題可以複選。選好後按「對答案」。</p>
+      <div id="quizBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ENDING ===== -->
+<section class="end-sec">
+  <div class="wrap">
+    <div class="glass end rise">
+      <div class="sec-label" style="text-align:center">記住這一句就夠了</div>
+      <p class="memory">
+        <span class="ai">AI</span> 是總稱；<br>
+        <span class="robot">機器人</span>比身體、<span class="gen">生成式</span>比創造、<br>
+        <span class="llm">LLM</span> 比大腦、<span class="agent">代理</span>比自主、<span class="agi">AGI</span> 比全能。
+      </p>
+      <button class="btn ghost" onclick="document.getElementById('quizBox').scrollIntoView({behavior:'smooth'})" style="margin-top:24px">↑ 再挑戰一次測驗</button>
+    </div>
+    <footer>生成式 AI · 第一堂 · 互動學習頁</footer>
+  </div>
+</section>
+
+<script>
+/* ---------- HERO chips ---------- */
+const chipNote=document.getElementById('chipNote');
+let chosen=0;
+document.querySelectorAll('#robotChips .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    c.classList.toggle('on');
+    chosen=document.querySelectorAll('#robotChips .chip.on').length;
+    chipNote.textContent = chosen===0 ? '你知道哪些機器人？點點看你想得到的。'
+      : '你選了 '+chosen+' 種機器人！它們都有「身體」——但它們都「聰明」嗎？等一下就知道。';
+  });
+});
+document.getElementById('guessBtn').addEventListener('click',()=>{
+  document.getElementById('guessHint').classList.add('show');
+});
+
+/* ---------- ROBOT hats ---------- */
+const hatData={
+  robot:{c:'--robot',tag:'機器人',title:'「我有身體！」',
+    txt:'重點是：有沒有「身體」？這台機器人 ✓ 有——有外殼、用輪子移動。但「有身體」跟「聰不聰明」是兩回事。',
+    parts:['p-body','p-wheel'], mini:null},
+  llm:{c:'--llm',tag:'LLM',title:'「這是我的大腦。」',
+    txt:'負責聽懂你說的話、組織出回答。今天的 ChatGPT，用的就是 LLM 當大腦。',
+    parts:['p-head'], mini:null},
+  gen:{c:'--gen',tag:'生成式AI',title:'「我來幫你寫！」',
+    txt:'重點是「創造」——它能生出新的文字、圖片。例如幫你寫一張購物清單。',
+    parts:['p-head'], mini:{type:'bubble',text:'🛒 購物清單：牛奶、雞蛋、麵包、蘋果…'}},
+  agent:{c:'--agent',tag:'代理AI',title:'「交給我辦！」',
+    txt:'它不只是回答，還會自己一步步把任務完成。',
+    parts:['p-arm1','p-arm2'], mini:{type:'steps',rows:['查餐廳','比較評價','訂好位子 ✓']}},
+  agi:{c:'--agi',tag:'AGI',title:'「我什麼都會……嗎？」',
+    txt:'全能等級的 AI。注意：目前還是科幻，還沒有真的做到。',
+    parts:['p-aura'], mini:{type:'badge',text:'⚠️ 尚未達成（未來目標）'}}
+};
+const expl=document.getElementById('hatExpl');
+function clearParts(){
+  Object.values(hatData).forEach(h=>h.parts.forEach(id=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.style.filter=''; el.style.opacity = id==='p-aura'?'0':'';
+    if(id==='p-aura'){el.setAttribute('stroke-width','0');}
+  }));
+}
+function glow(ids,color){
+  ids.forEach(id=>{
+    const el=document.getElementById(id); if(!el)return;
+    if(id==='p-aura'){ el.style.opacity='.9'; el.setAttribute('stroke-width','3'); el.setAttribute('stroke',color);}
+    el.style.filter='drop-shadow(0 0 10px '+color+')';
+  });
+}
+function showHat(k){
+  document.querySelectorAll('.hat').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  clearParts();
+  const h=hatData[k], col=getComputedStyle(document.documentElement).getPropertyValue(h.c).trim();
+  glow(h.parts,col);
+  let miniHtml='';
+  if(h.mini){
+    if(h.mini.type==='bubble') miniHtml='<div class="mini"><div class="row">💬 '+h.mini.text+'</div></div>';
+    if(h.mini.type==='steps') miniHtml='<div class="mini">'+h.mini.rows.map((r,i)=>'<div class="row"><span class="check">'+(i<h.mini.rows.length-1?'→':'✓')+'</span> '+r+'</div>').join('')+'</div>';
+    if(h.mini.type==='badge') miniHtml='<div class="mini"><div class="row">'+h.mini.text+'</div></div>';
+  }
+  expl.innerHTML='<span class="tag" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'66">'+h.tag+'</span>'
+    +'<div style="font-weight:800;font-size:1.05rem;margin-bottom:6px">'+h.title+'</div>'
+    +'<p>'+h.txt+'</p>'+miniHtml;
+}
+document.querySelectorAll('.hat').forEach(b=>b.addEventListener('click',()=>showHat(b.dataset.k)));
+document.getElementById('allHats').addEventListener('click',()=>{
+  clearParts();
+  ['robot','llm','gen','agent'].forEach(k=>{
+    const h=hatData[k], col=getComputedStyle(document.documentElement).getPropertyValue(h.c).trim();
+    glow(h.parts,col);
+  });
+  document.querySelectorAll('.hat').forEach(b=>b.classList.toggle('on',b.dataset.k!=='agi'));
+  expl.innerHTML='<span class="tag" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--stroke)">全部</span>'
+    +'<div style="font-weight:800;font-size:1.05rem;margin-bottom:6px">同一台機器人，同時是好多種東西！</div>'
+    +'<p>它可以同時是「機器人」（有身體）、用「LLM」當大腦、是「生成式AI」（會創造）、也是「代理AI」（會辦事）。<br>因為每個名詞，講的是它<b style="color:#fff">不同的一面</b>。（只有 AGI 還沒到喔！）</p>';
+});
+document.getElementById('resolveBtn').addEventListener('click',function(){
+  document.getElementById('resolveBox').classList.add('show');
+  this.style.display='none';
+});
+
+/* ---------- MAP rings ---------- */
+const ringInfo={
+  ai:'AI 是最大的傘。只要是讓機器模擬人類智能（學習、判斷）的，都算 AI。',
+  gen:'生成式 AI 是 AI 的「一種」——特色是會「創造」新內容（文字、圖、音樂）。',
+  llm:'LLM 又是生成式 AI 的「一種」——專門處理語言。ChatGPT 的核心就是 LLM。'
+};
+document.querySelectorAll('#ringBox .ring').forEach(r=>{
+  const key=r.classList.contains('ai')?'ai':r.classList.contains('gen')?'gen':'llm';
+  r.addEventListener('click',()=>{
+    document.querySelectorAll('#ringBox .ring small').forEach(s=>{});
+    const small=r.querySelector('small');
+    small.textContent = small.dataset.alt? small.dataset.orig : ringInfo[key];
+    if(!small.dataset.alt){ small.dataset.alt='1'; small.dataset.orig=small.textContent;}
+  });
+});
+
+/* ---------- CARDS ---------- */
+const cards=[
+  {k:'ai',c:'--ai',name:'AI 人工智慧',one:'會「思考」的機器（總稱）',ask:'問：是不是會學習、判斷的機器？',
+   ex:'幾乎所有「智慧」功能',mis:'以為 AI 都長得像機器人',rel:'其他名詞都是它的一種或應用'},
+  {k:'robot',c:'--robot',name:'機器人',one:'有「身體」的機器',ask:'問：它有沒有實體？',
+   ex:'掃地、送餐機器人',mis:'以為機器人都很聰明',rel:'有身體 ≠ 有 AI'},
+  {k:'gen',c:'--gen',name:'生成式 AI',one:'會「創造」內容的 AI',ask:'問：它會不會生出新東西？',
+   ex:'ChatGPT、AI 繪圖',mis:'以為都是 LLM，其實畫圖的不是',rel:'LLM 是它「語言」的那一種'},
+  {k:'llm',c:'--llm',name:'LLM 大型語言模型',one:'它的「大腦」是什麼做的',ask:'問：它靠什麼運作？',
+   ex:'ChatGPT、Claude 的核心',mis:'以為它會「查資料」，其實是「猜最合理的字」，所以會說錯（幻覺）',rel:'是生成式 AI 的一種，也常當代理 AI 的大腦'},
+  {k:'agent',c:'--agent',name:'代理 AI',one:'會「自己動手做事」的 AI',ask:'問：它會自己完成任務嗎？',
+   ex:'自己上網訂機票的助理',mis:'以為它只是聊天機器人',rel:'大腦常常就是 LLM'},
+  {k:'agi',c:'--agi',name:'AGI 通用 AI',one:'什麼都會的 AI（全能）',ask:'問：它有多全面？',
+   ex:'科幻電影裡的全能 AI',mis:'以為現在的 AI 已經是 AGI',rel:'目前還不存在，是未來目標'}
+];
+const cardBox=document.getElementById('cardBox');
+cards.forEach(d=>{
+  const col='var('+d.c+')';
+  const el=document.createElement('div');
+  el.className='card';
+  el.innerHTML=
+    '<div class="card-in">'
+    +'<div class="face front"><span class="tapcue">點我翻面 ↻</span>'
+      +'<div class="name"><span class="swatch" style="background:'+col+'"></span>'+d.name+'</div>'
+      +'<div class="one">'+d.one+'</div><div class="ask">'+d.ask+'</div></div>'
+    +'<div class="face back">'
+      +'<div class="name" style="font-size:1rem"><span class="swatch" style="background:'+col+'"></span>'+d.name+'</div>'
+      +'<div style="margin-top:8px"><div class="lbl">生活例子</div><div class="v">'+d.ex+'</div>'
+      +'<div class="lbl">常見誤會</div><div class="v">'+d.mis+'</div>'
+      +'<div class="lbl">和別的詞的關係</div><div class="v">'+d.rel+'</div></div>'
+    +'</div></div>';
+  el.addEventListener('click',()=>el.classList.toggle('flip'));
+  cardBox.appendChild(el);
+});
+
+/* ---------- DEMO: predict next word (scripted, coherent tree) ---------- */
+const trees={
+  a:{ seed:'今天天氣',
+    node:{opts:[
+      {w:'很',p:50,next:{opts:[
+        {w:'好',p:45,next:{opts:[{w:'。',p:50,next:null},{w:'呢',p:30,next:null},{w:'！',p:20,next:null}]}},
+        {w:'熱',p:35,next:{opts:[{w:'。',p:45,next:null},{w:'啊',p:30,next:null},{w:'！',p:25,next:null}]}},
+        {w:'冷',p:20,next:{opts:[{w:'。',p:45,next:null},{w:'呢',p:30,next:null},{w:'！',p:25,next:null}]}}
+      ]}},
+      {w:'真',p:30,next:{opts:[
+        {w:'好',p:50,next:{opts:[{w:'。',p:55,next:null},{w:'！',p:25,next:null},{w:'呀',p:20,next:null}]}},
+        {w:'不錯',p:30,next:{opts:[{w:'。',p:60,next:null},{w:'！',p:25,next:null},{w:'呢',p:15,next:null}]}},
+        {w:'棒',p:20,next:{opts:[{w:'。',p:55,next:null},{w:'！',p:30,next:null},{w:'啊',p:15,next:null}]}}
+      ]}},
+      {w:'變',p:20,next:{opts:[
+        {w:'冷了',p:45,next:{opts:[{w:'。',p:55,next:null},{w:'，要加衣服',p:30,next:null},{w:'！',p:15,next:null}]}},
+        {w:'熱了',p:35,next:{opts:[{w:'。',p:55,next:null},{w:'，好想喝冰水',p:30,next:null},{w:'！',p:15,next:null}]}},
+        {w:'好了',p:20,next:{opts:[{w:'。',p:60,next:null},{w:'！',p:25,next:null},{w:'呢',p:15,next:null}]}}
+      ]}}
+    ]}
+  },
+  b:{ seed:'我最喜歡',
+    node:{opts:[
+      {w:'吃',p:40,next:{opts:[
+        {w:'冰淇淋',p:45,next:{opts:[{w:'。',p:50,next:null},{w:'了',p:30,next:null},{w:'！',p:20,next:null}]}},
+        {w:'雞排',p:35,next:{opts:[{w:'。',p:50,next:null},{w:'配珍奶',p:30,next:null},{w:'！',p:20,next:null}]}},
+        {w:'水果',p:20,next:{opts:[{w:'。',p:55,next:null},{w:'了',p:25,next:null},{w:'！',p:20,next:null}]}}
+      ]}},
+      {w:'玩',p:32,next:{opts:[
+        {w:'遊戲',p:45,next:{opts:[{w:'。',p:50,next:null},{w:'了',p:30,next:null},{w:'！',p:20,next:null}]}},
+        {w:'籃球',p:35,next:{opts:[{w:'。',p:50,next:null},{w:'和同學',p:30,next:null},{w:'！',p:20,next:null}]}},
+        {w:'積木',p:20,next:{opts:[{w:'。',p:55,next:null},{w:'了',p:25,next:null},{w:'！',p:20,next:null}]}}
+      ]}},
+      {w:'看',p:28,next:{opts:[
+        {w:'漫畫',p:45,next:{opts:[{w:'。',p:50,next:null},{w:'了',p:30,next:null},{w:'！',p:20,next:null}]}},
+        {w:'卡通',p:35,next:{opts:[{w:'。',p:55,next:null},{w:'！',p:25,next:null},{w:'呢',p:20,next:null}]}},
+        {w:'故事書',p:20,next:{opts:[{w:'。',p:55,next:null},{w:'！',p:25,next:null},{w:'了',p:20,next:null}]}}
+      ]}}
+    ]}
+  }
+};
+let curTree='a', curNode=null, curText='';
+const typeLine=document.getElementById('typeLine'), candBox=document.getElementById('candBox'),
+      pickArea=document.getElementById('pickArea'), doneMsg=document.getElementById('doneMsg');
+const demoTabs=document.getElementById('demoTabs');
+[['a','今天天氣…'],['b','我最喜歡…']].forEach(([k,label])=>{
+  const t=document.createElement('div'); t.className='tab'+(k==='a'?' on':''); t.textContent=label;
+  t.addEventListener('click',()=>{document.querySelectorAll('#demoTabs .tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');curTree=k;resetDemo();});
+  demoTabs.appendChild(t);
+});
+function renderType(){ typeLine.innerHTML=curText+'<span class="cursor"></span>'; }
+function renderCands(){
+  candBox.innerHTML='';
+  curNode.opts.forEach(o=>{
+    const row=document.createElement('div'); row.className='cand';
+    row.innerHTML='<span class="w">'+o.w+'</span><div class="bar"><div class="fill" style="width:'+o.p+'%"></div></div><span class="pct">'+o.p+'%</span>';
+    row.addEventListener('click',()=>pick(o));
+    candBox.appendChild(row);
+  });
+}
+function pick(o){
+  curText+=o.w; renderType();
+  if(o.next){ curNode=o.next; renderCands(); }
+  else finishDemo();
+}
+function finishDemo(){
+  pickArea.style.display='none';
+  doneMsg.classList.add('show');
+  doneMsg.innerHTML='✅ <b>完成一句話！</b> 你剛剛做的，就是 AI 在做的事：一個字一個字，每次都挑「最可能的下一個字」，接成一整句。';
+}
+function resetDemo(){
+  curNode=trees[curTree].node; curText=trees[curTree].seed;
+  pickArea.style.display=''; doneMsg.classList.remove('show');
+  renderType(); renderCands();
+}
+document.getElementById('autoPick').addEventListener('click',()=>{
+  if(pickArea.style.display==='none') return;
+  let top=curNode.opts[0]; curNode.opts.forEach(o=>{if(o.p>top.p)top=o;});
+  pick(top);
+});
+document.getElementById('resetDemo').addEventListener('click',resetDemo);
+resetDemo();
+
+/* ---------- QUIZ ---------- */
+const TAGS=['AI','機器人','生成式AI','LLM','代理AI','AGI'];
+const quiz=[
+  {q:'掃地機器人',a:['機器人'],fb:'它有身體、會在地上跑，所以是「機器人」。它內建一點點 AI 幫忙避障，但重點還是「有身體」。'},
+  {q:'ChatGPT 跟你聊天',a:['生成式AI','LLM'],fb:'它會「創造」文字＝生成式 AI；它的大腦是 LLM。它沒有身體，所以不是機器人。'},
+  {q:'工廠裡照固定程式動的機械手臂',a:['機器人'],fb:'有身體＝機器人。但它只照固定程式動，幾乎沒有 AI、不會自己判斷。'},
+  {q:'會自己上網比價、訂好機票的助理',a:['代理AI'],fb:'它會「自己一步步把任務完成」＝代理 AI。（它的大腦通常是 LLM。）'},
+  {q:'用 Midjourney 畫一張圖',a:['生成式AI'],fb:'它會「創造」新圖＝生成式 AI。但它不是 LLM——LLM 是處理「語言」的那一種。'},
+  {q:'科幻電影裡「什麼都會」的人形機器人',a:['機器人','AGI'],fb:'它有身體（機器人）＋什麼都會（接近 AGI）。提醒：AGI 目前還是科幻喔！'},
+  {q:'手機的人臉解鎖',a:['AI'],fb:'這是「辨識型」AI——它只負責「認出」你，不會「創造」新東西，所以不是生成式 AI。'},
+  {q:'自動駕駛汽車',a:['機器人','AI'],fb:'它有身體會跑（廣義的機器人）＋用到大量 AI 來判斷路況。'},
+  {q:'請 AI 幫你寫一首生日詩',a:['生成式AI','LLM'],fb:'寫出新的詩＝生成式 AI；負責文字的大腦是 LLM。'},
+  {q:'一台「什麼工作都能勝任」的電腦腦袋',a:['AGI'],fb:'什麼都會、像人一樣全能＝AGI。它還不存在，是未來的目標。'}
+];
+const quizBox=document.getElementById('quizBox'), scoreEl=document.getElementById('score');
+const answered={};
+const quizSel={};
+quiz.forEach((item,i)=>{
+  const sel=new Set();
+  const wrap=document.createElement('div'); wrap.className='qitem';
+  const tagsHtml=TAGS.map(t=>'<span class="qtag" data-t="'+t+'">'+t+'</span>').join('');
+  wrap.innerHTML='<div class="qnum">第 '+(i+1)+' 題</div><div class="qtext">'+item.q+'</div>'
+    +'<div class="qtags">'+tagsHtml+'</div>'
+    +'<button class="qcheck">對答案</button><div class="qfb"></div>';
+  const tagEls=wrap.querySelectorAll('.qtag');
+  tagEls.forEach(te=>te.addEventListener('click',()=>{
+    if(answered[i])return;
+    const t=te.dataset.t;
+    if(sel.has(t)){sel.delete(t);te.classList.remove('sel');}else{sel.add(t);te.classList.add('sel');}
+  }));
+  const fb=wrap.querySelector('.qfb');
+  wrap.querySelector('.qcheck').addEventListener('click',()=>{
+    if(answered[i])return;
+    answered[i]=true;
+    const correct=new Set(item.a);
+    let perfect = sel.size===correct.size && [...sel].every(t=>correct.has(t));
+    tagEls.forEach(te=>{
+      const t=te.dataset.t;
+      if(correct.has(t)&&sel.has(t)) te.classList.add('correct');
+      else if(!correct.has(t)&&sel.has(t)) te.classList.add('miss');
+      else if(correct.has(t)&&!sel.has(t)) te.classList.add('shouldve');
+    });
+    fb.className='qfb show '+(perfect?'ok':'no');
+    fb.innerHTML='<div class="res">'+(perfect?'✅ 完全正確！':'💡 正確答案：'+item.a.join('、'))+'</div>'+item.fb;
+    recount();
+  });
+  quizSel[i]=sel;
+  quizBox.appendChild(wrap);
+});
+var quizScoreCorrect=0;
+function recount(){
+  let c=0;
+  quiz.forEach((item,i)=>{
+    if(!answered[i])return;
+    const correct=new Set(item.a); const sel=quizSel[i];
+    if(sel.size===correct.size && [...sel].every(t=>correct.has(t))) c++;
+  });
+  scoreEl.textContent='答對 '+c+' / 10';
+}
+</script>
+<script>
+/* quizSel needs to exist before loop; re-run safe init if hoisting issue */
+</script>
+
+<script>
+/* ---------- scroll reveal ---------- */
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
+document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
